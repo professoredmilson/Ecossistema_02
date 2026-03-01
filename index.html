@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz de Ciências – 7º Ano</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-dark: #1a6b3a;
+      --green-mid: #2d9e5f;
+      --green-light: #5ec98a;
+      --yellow: #f5c842;
+      --orange: #f07d2e;
+      --blue: #3a7dd6;
+      --white: #f9fdf5;
+      --card-bg: #ffffff;
+      --text: #1c2e1c;
+      --shadow: 0 8px 32px rgba(30,90,50,0.13);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 40%, #b2dfdb 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* Decorative blobs */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -120px; left: -120px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #5ec98a55, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -100px; right: -100px;
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, #f5c84255, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .quiz-header {
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+      color: white;
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .quiz-header::before {
+      content: '🌿';
+      position: absolute;
+      font-size: 7rem;
+      opacity: 0.08;
+      top: -10px; left: 10px;
+    }
+    .quiz-header::after {
+      content: '🌱';
+      position: absolute;
+      font-size: 6rem;
+      opacity: 0.08;
+      bottom: -10px; right: 20px;
+    }
+    .quiz-header h1 {
+      font-family: 'Baloo 2', cursive;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .quiz-header p {
+      font-size: 1.05rem;
+      opacity: 0.88;
+      margin-top: 0.4rem;
+    }
+
+    /* Progress */
+    .progress-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 0;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 6px;
+    }
+    .progress {
+      height: 12px;
+      border-radius: 99px;
+      background: #d0ead8;
+    }
+    .progress-bar {
+      background: linear-gradient(90deg, var(--green-mid), var(--green-light));
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    /* Card */
+    .quiz-card {
+      max-width: 640px;
+      margin: 1.5rem auto 2rem;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 2rem 2rem 1.5rem;
+      animation: slideIn 0.4s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .question-num {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--green-dark);
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 3px 14px;
+      border-radius: 99px;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--text);
+      margin-bottom: 1.4rem;
+    }
+
+    /* Options */
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #f5faf6;
+      border: 2.5px solid #d0ead8;
+      border-radius: 14px;
+      padding: 0.85rem 1.1rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin-bottom: 0.65rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .option-btn::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+      background: transparent;
+      border-radius: 4px 0 0 4px;
+      transition: background 0.2s;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--green-mid);
+      background: #e8f5e9;
+      transform: translateX(4px);
+    }
+    .option-btn:hover:not(:disabled)::before {
+      background: var(--green-mid);
+    }
+    .option-btn.correct {
+      background: #e8f8ef;
+      border-color: #2d9e5f;
+      color: #1a6b3a;
+    }
+    .option-btn.correct::before { background: #2d9e5f; }
+    .option-btn.wrong {
+      background: #fff0f0;
+      border-color: #e05252;
+      color: #b33333;
+    }
+    .option-btn.wrong::before { background: #e05252; }
+    .option-btn:disabled { cursor: default; }
+
+    .option-icon {
+      float: right;
+      font-size: 1.1rem;
+    }
+
+    /* Feedback box */
+    .feedback-box {
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      margin-top: 1rem;
+      font-size: 0.97rem;
+      font-weight: 600;
+      line-height: 1.55;
+      display: none;
+      animation: fadeUp 0.35s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .feedback-box.correct-fb {
+      background: #e8f8ef;
+      border: 2px solid #2d9e5f;
+      color: #1a6b3a;
+    }
+    .feedback-box.wrong-fb {
+      background: #fff0f0;
+      border: 2px solid #e05252;
+      color: #b33333;
+    }
+    .feedback-emoji {
+      font-size: 1.5rem;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* Next button */
+    .btn-next {
+      display: none;
+      margin-top: 1.2rem;
+      width: 100%;
+      padding: 0.9rem;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: white;
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 16px rgba(30,90,50,0.25);
+    }
+    .btn-next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(30,90,50,0.3);
+    }
+
+    /* Result screen */
+    #result-screen {
+      display: none;
+      max-width: 640px;
+      margin: 2rem auto;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      animation: slideIn 0.5s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .result-emoji { font-size: 4rem; display: block; margin-bottom: 0.5rem; }
+    .result-title {
+      font-family: 'Baloo 2', cursive;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--green-dark);
+      margin-bottom: 0.3rem;
+    }
+    .result-score {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: var(--green-mid);
+      line-height: 1;
+      margin: 0.5rem 0;
+    }
+    .result-msg {
+      font-size: 1.05rem;
+      color: #555;
+      margin: 0.8rem 0 1.5rem;
+      line-height: 1.6;
+    }
+    .btn-restart {
+      padding: 0.9rem 2.5rem;
+      border-radius: 99px;
+      border: none;
+      background: linear-gradient(135deg, var(--orange), var(--yellow));
+      color: white;
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(240,125,46,0.35);
+      transition: transform 0.15s;
+    }
+    .btn-restart:hover { transform: scale(1.04); }
+
+    /* Score bar in result */
+    .score-breakdown {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 1rem 0;
+    }
+    .score-dot {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .score-dot.ok { background: #e8f8ef; color: var(--green-mid); border: 2px solid var(--green-mid); }
+    .score-dot.no { background: #fff0f0; color: #e05252; border: 2px solid #e05252; }
+
+    @media (max-width: 480px) {
+      .quiz-card, #result-screen { margin: 1rem; padding: 1.4rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="quiz-header">
+  <h1>🌿 Quiz de Ciências</h1>
+  <p>7º Ano · 1º Bimestre 2026 · Ecossistemas e Seres Vivos</p>
+</div>
+
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-label">
+    <span id="prog-text">Questão 1 de 10</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress">
+    <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="quiz-card" id="quiz-card">
+  <div class="question-num" id="q-num">Questão 1</div>
+  <div class="question-text" id="q-text"></div>
+  <div id="options"></div>
+  <div class="feedback-box" id="feedback"></div>
+  <button class="btn-next" id="btn-next" onclick="nextQuestion()">Próxima questão →</button>
+</div>
+
+<div id="result-screen">
+  <span class="result-emoji" id="res-emoji"></span>
+  <div class="result-title" id="res-title"></div>
+  <div class="result-score" id="res-score"></div>
+  <div class="score-breakdown" id="score-breakdown"></div>
+  <div class="result-msg" id="res-msg"></div>
+  <button class="btn-restart" onclick="restartQuiz()">🔄 Tentar novamente</button>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "O que é um ecossistema?",
+    options: [
+      "Um grupo de animais que vivem juntos na mesma floresta",
+      "Um sistema formado apenas por seres vivos que dependem uns dos outros",
+      "Um sistema complexo formado por seres vivos e elementos não vivos que interagem entre si e com o ambiente",
+      "Uma área verde protegida pelo governo"
+    ],
+    correct: 2,
+    feedback: {
+      right: "Perfeito! 🌱 Um ecossistema é exatamente isso: uma grande teia de relações entre seres vivos (fatores bióticos) e elementos não vivos (fatores abióticos), como água, sol e solo. Tudo conectado!",
+      wrong: "Quase lá! Um ecossistema vai além dos seres vivos — ele inclui também os elementos não vivos como água, luz, solo e temperatura, todos interagindo juntos."
+    }
+  },
+  {
+    text: "Quais dos exemplos abaixo são fatores ABIÓTICOS de um ecossistema?",
+    options: [
+      "Insetos, plantas e bactérias",
+      "Luz solar, temperatura, água, solo e vento",
+      "Seres humanos, fungos e algas",
+      "Árvores, aves e peixes"
+    ],
+    correct: 1,
+    feedback: {
+      right: "Muito bem! ☀️ Os fatores abióticos são os elementos não vivos do ambiente: luz solar, temperatura, ar, água, solo e vento. São eles que moldam as condições para a vida!",
+      wrong: "Atenção! Fatores abióticos são os elementos sem vida. Insetos, plantas, fungos e animais são fatores BIÓTICOS (seres vivos). Os abióticos são: luz, água, solo, temperatura e vento."
+    }
+  },
+  {
+    text: "No experimento com plantas em diferentes intensidades de luz, qual variável está sendo testada?",
+    options: [
+      "A quantidade de água oferecida às plantas",
+      "O tipo de solo usado nos vasinhos",
+      "A espécie de planta utilizada",
+      "A intensidade da luz recebida pelas plantas"
+    ],
+    correct: 3,
+    feedback: {
+      right: "Correto! 🔬 A variável testada é a intensidade da luz. Por isso, mantém-se tudo igual (mesma espécie, mesmo solo, mesma água) e só muda a quantidade de luz — luz direta, sombra parcial e sombra total.",
+      wrong: "Lembre-se: no experimento, cada vasinho fica em um nível diferente de luz (direta, parcial e total). O que muda entre eles é a intensidade da luz — essa é a variável testada!"
+    }
+  },
+  {
+    text: "O Parque Natural Municipal Chico Mendes, no Rio de Janeiro, tem como missão principal proteger qual ecossistema?",
+    options: [
+      "Manguezal",
+      "Campo de altitude",
+      "Restinga",
+      "Brejo"
+    ],
+    correct: 2,
+    feedback: {
+      right: "Ótimo! 🌵 O Parque Chico Mendes protege a restinga, um ecossistema único com plantas e animais exclusivos, que vem sendo ameaçado desde os anos 1960 pelo crescimento da cidade.",
+      wrong: "O Parque Chico Mendes tem a missão de proteger a restinga — um ecossistema que cresce sobre dunas de areia, com plantas e animais únicos, ameaçado pela expansão urbana."
+    }
+  },
+  {
+    text: "Por que o jacaré-de-papo-amarelo está sendo encontrado com frequência nas ruas da Barra da Tijuca?",
+    options: [
+      "Porque foi solto por pesquisadores para estudos",
+      "Porque a destruição do seu habitat natural o obriga a buscar novos espaços para viver",
+      "Porque ele prefere ambientes urbanos a ambientes naturais",
+      "Porque está migrando para outras regiões do Brasil"
+    ],
+    correct: 1,
+    feedback: {
+      right: "Exatamente! 🐊 Com o crescimento das cidades e a destruição de áreas naturais, os jacarés perdem seu habitat e precisam buscar novos espaços — rios, canais e lagoas urbanas. É uma consequência direta da expansão humana.",
+      wrong: "Na verdade, os jacarés não escolhem a cidade — são empurrados para lá! A destruição do habitat natural deles, pelas construções e urbanização, faz com que precisem encontrar novos lugares para viver."
+    }
+  },
+  {
+    text: "O que são fatores BIÓTICOS em um ecossistema?",
+    options: [
+      "Os elementos não vivos como água, luz e solo",
+      "As condições climáticas de uma região",
+      "Todos os seres vivos presentes, como insetos, plantas, bactérias e seres humanos",
+      "As rochas e minerais que compõem o solo"
+    ],
+    correct: 2,
+    feedback: {
+      right: "Perfeito! 🦋 Fatores bióticos são todos os seres vivos de um ecossistema: insetos, plantas, fungos, bactérias, animais e também nós, seres humanos. O prefixo 'bio' significa vida!",
+      wrong: "Fatores bióticos vêm de 'bio' = vida! São todos os seres vivos: insetos, plantas, bactérias, animais, seres humanos. Água, luz e solo são fatores ABIÓTICOS (sem vida)."
+    }
+  },
+  {
+    text: "Os manguezais são ecossistemas muito especiais. O que os torna únicos?",
+    options: [
+      "São florestas que crescem apenas em regiões de montanha",
+      "Vivem entre a terra e o mar, em estuários, com solo lamacento e raízes expostas",
+      "São desertos alagados encontrados somente no Nordeste",
+      "São formados exclusivamente por plantas aquáticas sem raízes"
+    ],
+    correct: 1,
+    feedback: {
+      right: "Muito bem! 🦀 Os manguezais são verdadeiros berçários do mar — vivem no encontro do rio com o oceano (estuários), com solo lamacento e raízes expostas esculpidas pela natureza. Abrigam caranguejos, peixes, aves e muito mais!",
+      wrong: "Os manguezais são únicos por viverem entre a terra e o mar, nos estuários (onde o rio encontra o oceano). Seu solo é lamacento e suas árvores têm raízes expostas que parecem esculturas naturais."
+    }
+  },
+  {
+    text: "Segundo o texto sobre o garimpo ilegal no Território Yanomami, qual fator abiótico é diretamente impactado pela atividade garimpeira?",
+    options: [
+      "Temperatura",
+      "Vento",
+      "Água",
+      "Solo de montanha"
+    ],
+    correct: 2,
+    feedback: {
+      right: "Correto! 💧 A água é o fator abiótico diretamente impactado: Enenexi Yanomami relata 'água suja, estraga o peixe' e 'bebe-se água suja e barriga dói muito'. A contaminação da água afeta toda a cadeia de vida.",
+      wrong: "No relato de Enenexi Yanomami, a água aparece como o principal fator afetado: 'Água suja, estraga o peixe. Crianças muito fracas. Bebe-se água suja...' O mercúrio do garimpo contamina rios e lagos."
+    }
+  },
+  {
+    text: "Qual característica das aves facilita o voo tornando seu esqueleto mais leve?",
+    options: [
+      "Ossos pesados e densos que garantem estabilidade no ar",
+      "Ossos rígidos e sem cavidades internas",
+      "Ossos finos e pneumáticos que se unem a sacos aéreos",
+      "Ossos completamente ocos, sem conexão com outros sistemas"
+    ],
+    correct: 2,
+    feedback: {
+      right: "Excelente! 🦅 As aves têm ossos pneumáticos — finos, leves e conectados a sacos aéreos que saem dos pulmões. Isso reduz a densidade do animal, facilitando o voo. A natureza é engenhosa!",
+      wrong: "As aves possuem ossos pneumáticos: finos, leves, unidos a sacos aéreos (bolsas ligadas aos pulmões). Essa estrutura diminui a densidade do corpo, tornando o voo possível."
+    }
+  },
+  {
+    text: "A cidade do Rio de Janeiro está inserida em qual bioma? E o que torna esse bioma tão importante?",
+    options: [
+      "Cerrado, por ser o berço das águas do Brasil",
+      "Amazônia, por ter a maior biodiversidade do planeta",
+      "Mata Atlântica, por abrigar muitas espécies de animais e plantas que só existem aqui",
+      "Caatinga, por ser resistente à seca e ao calor"
+    ],
+    correct: 2,
+    feedback: {
+      right: "Perfeito! 🌳 O Rio de Janeiro está na Mata Atlântica, um bioma riquíssimo que abriga espécies endêmicas — ou seja, que só existem ali, como o mico-leão-dourado. Apesar da redução da cobertura vegetal, é fundamental para a biodiversidade!",
+      wrong: "O Rio de Janeiro está no bioma Mata Atlântica. Mesmo com parte da vegetação original destruída, ela é importantíssima por abrigar espécies endêmicas — animais e plantas que só existem nesse bioma, como o mico-leão-dourado."
+    }
+  }
+];
+
+let current = 0;
+let score = 0;
+let answers = [];
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-num').textContent = `Questão ${current + 1}`;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('prog-text').textContent = `Questão ${current + 1} de ${questions.length}`;
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  const optDiv = document.getElementById('options');
+  optDiv.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    optDiv.appendChild(btn);
+  });
+
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+
+  // animate card
+  const card = document.getElementById('quiz-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'slideIn 0.4s cubic-bezier(.34,1.56,.64,1) both';
+}
+
+function selectAnswer(idx) {
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const isCorrect = idx === q.correct;
+  if (isCorrect) {
+    score++;
+    btns[idx].classList.add('correct');
+    btns[idx].innerHTML += '<span class="option-icon">✅</span>';
+    answers.push(true);
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[idx].innerHTML += '<span class="option-icon">❌</span>';
+    btns[q.correct].classList.add('correct');
+    btns[q.correct].innerHTML += '<span class="option-icon">✅</span>';
+    answers.push(false);
+  }
+
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback-box ${isCorrect ? 'correct-fb' : 'wrong-fb'}`;
+  const emoji = isCorrect ? '🎉' : '💡';
+  fb.innerHTML = `<span class="feedback-emoji">${emoji}</span>${isCorrect ? q.feedback.right : q.feedback.wrong}`;
+  fb.style.display = 'block';
+
+  const btnNext = document.getElementById('btn-next');
+  btnNext.style.display = 'block';
+  btnNext.textContent = current < questions.length - 1 ? 'Próxima questão →' : 'Ver resultado 🏆';
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-card').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('res-score').textContent = `${score} / ${questions.length}`;
+
+  let emoji, title, msg;
+  if (score === 10) {
+    emoji = '🏆'; title = 'Incrível!';
+    msg = 'Você gabaritou o quiz! Seus conhecimentos sobre ecossistemas estão perfeitos. Continue explorando o mundo natural ao seu redor — a ciência agradece!';
+  } else if (score >= 7) {
+    emoji = '🌟'; title = 'Muito bem!';
+    msg = `Você acertou ${score} de 10 questões. Já sabe muito sobre ecossistemas! Revise os tópicos onde errou e suas chances de gabaritar aumentam muito!`;
+  } else if (score >= 5) {
+    emoji = '🌱'; title = 'Bom começo!';
+    msg = `Você acertou ${score} de 10 questões. Metade do caminho percorrido! Releia o material sobre fatores bióticos, abióticos e os ecossistemas cariocas. Você consegue melhorar!`;
+  } else {
+    emoji = '📚'; title = 'Vamos estudar mais!';
+    msg = `Você acertou ${score} de 10 questões. Não desanime — a ciência fica mais fácil com prática! Volte ao material do Bloco I e tente novamente. Cada erro é uma chance de aprender!`;
+  }
+
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-msg').textContent = msg;
+
+  const breakdown = document.getElementById('score-breakdown');
+  breakdown.innerHTML = '';
+  answers.forEach((ok, i) => {
+    const dot = document.createElement('div');
+    dot.className = `score-dot ${ok ? 'ok' : 'no'}`;
+    dot.textContent = ok ? '✓' : '✗';
+    dot.title = `Questão ${i + 1}: ${ok ? 'Certa' : 'Errada'}`;
+    breakdown.appendChild(dot);
+  });
+}
+
+function restartQuiz() {
+  current = 0; score = 0; answers = [];
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-card').style.display = 'block';
+  document.getElementById('progress-wrap').style.display = 'block';
+  renderQuestion();
+}
+
+// Init
+renderQuestion();
+</script>
+</body>
+</html>
